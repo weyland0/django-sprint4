@@ -29,15 +29,10 @@ def paginate_posts(request, posts):
 
 
 def get_visible_post(request, post_id):
-    post = get_object_or_404(
-        Post.objects.select_related('author', 'category', 'location'),
-        pk=post_id,
-    )
-    if request.user != post.author:
-        post = get_object_or_404(
-            filtered_select_posts(Post.objects), pk=post_id
-        )
-    return post
+    posts = filtered_select_posts(Post.objects)
+    if request.user.is_authenticated:
+        posts = posts | Post.objects.filter(author=request.user)
+    return get_object_or_404(posts, pk=post_id)
 
 
 def render_post(request, post, form):
